@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>اختبار التوجيه</title>
+</head>
+<body>
+    <h1>🔧 اختبار مشكلة التوجيه</h1>
+    
+    <button onclick="testDashboard()">اختبار التوجيه إلى dashboard.html</button>
+    <button onclick="showCurrentPath()">عرض المسار الحالي</button>
+    
+    <div id="result" style="margin: 20px; padding: 10px; background: #f0f0f0;"></div>
+    
+    <script>
+        function testDashboard() {
+            const result = document.getElementById('result');
+            const currentPath = window.location.pathname;
+            const currentDir = currentPath.substring(0, currentPath.lastIndexOf('/'));
+            
+            result.innerHTML = `
+                <strong>المسار الحالي:</strong> ${currentPath}<br>
+                <strong>المجلد الحالي:</strong> ${currentDir}<br>
+                <strong>dashboard.html النسبي:</strong> dashboard.html<br>
+                <strong>dashboard.html المطلق:</strong> ${window.location.origin}${currentDir}/dashboard.html
+            `;
+            
+            // محاولة التوجيه بعد 2 ثانية
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 2000);
+        }
+        
+        function showCurrentPath() {
+            alert(`المسار الكامل: ${window.location.href}`);
+        }
+        
+        window.onload = function() {
+            console.log("الصفحة محملة من:", window.location.href);
+        };
+    </script>
+</body>
+</html>

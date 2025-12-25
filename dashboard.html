@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المالك - شطرنج عربي</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #4caf50;
+            --accent: #ff9800;
+            --dark: #121212;
+            --light: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: var(--light);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        /* الشريط العلوي */
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* الشبكة الرئيسية */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* القائمة الجانبية */
+        .sidebar {
+            background: white;
+            border-left: 1px solid #eee;
+            padding: 20px;
+        }
+        
+        .menu-section {
+            margin-bottom: 30px;
+        }
+        
+        .menu-title {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #444;
+            text-decoration: none;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: #f0f7ff;
+            color: var(--primary);
+        }
+        
+        /* المحتوى الرئيسي */
+        .content {
+            padding: 30px;
+            background: #f9f9f9;
+        }
+        
+        .content-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* البطاقات */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), #283593);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* الأزرار */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--accent);
+            color: white;
+        }
+        
+        /* الجداول */
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f9f9f9;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .status-active {
+            background: #e8f5e9;
+            color: var(--secondary);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .status-inactive {
+            background: #ffebee;
+            color: #f44336;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        /* نموذج إنشاء ماستر */
+        .form-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .form-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 30px;
+        }
+        
+        /* تجاوبية */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-chess-king"></i>
+            <span>لوحة تحكم المالك</span>
+        </div>
+        
+        <div class="user-info">
+            <span id="ownerEmail">مالك@شطرنج.com</span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> خروج
+            </button>
+        </div>
+    </nav>
+    
+    <!-- الشبكة الرئيسية -->
+    <div class="dashboard-grid">
+        <!-- القائمة الجانبية -->
+        <div class="sidebar">
+            <div class="menu-section">
+                <div class="menu-title">القائمة الرئيسية</div>
+                <a href="#" class="menu-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+                </a>
+                <a href="#" class="menu-item" onclick="showSection('masters')">
+                    <i class="fas fa-user-tie"></i> إدارة الماسترز
+                </a>
+                <a href="#" class="menu-item" onclick="showSection('players')">
+                    <i class="fas fa-users"></i> إدارة اللاعبين
+                </a>
+                <a href="#" class="menu-item" onclick="showSection('finance')">
+                    <i class="fas fa-coins"></i> النظام المالي
+                </a>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-title">الإجراءات السريعة</div>
+                <a href="#" class="menu-item" onclick="createMasterModal()">
+                    <i class="fas fa-user-plus"></i> إنشاء ماستر جديد
+                </a>
+                <a href="#" class="menu-item" onclick="addBalanceModal()">
+                    <i class="fas fa-money-bill-wave"></i> تعبئة رصيد
+                </a>
+                <a href="#" class="menu-item" onclick="showReports()">
+                    <i class="fas fa-chart-bar"></i> التقارير
+                </a>
+            </div>
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="content">
+            <!-- قسم لوحة التحكم -->
+            <div id="dashboardSection" class="content-section">
+                <h1 style="color: var(--primary); margin-bottom: 20px;">مرحباً بك، <span id="ownerName">مالك النظام</span> 👑</h1>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                        <div class="stat-number" id="totalMasters">0</div>
+                        <div>الماسترز</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-users fa-2x"></i>
+                        <div class="stat-number" id="totalPlayers">0</div>
+                        <div>اللاعبين</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-coins fa-2x"></i>
+                        <div class="stat-number" id="totalCoins">0</div>
+                        <div>إجمالي العملات</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-trophy fa-2x"></i>
+                        <div class="stat-number" id="totalGames">0</div>
+                        <div>المباريات</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 30px 0 15px 0; color: var(--primary);">
+                    <i class="fas fa-bolt"></i> الإجراءات السريعة
+                </h3>
+                
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="createMasterModal()">
+                        <i class="fas fa-user-plus"></i> إنشاء ماستر
+                    </button>
+                    
+                    <button class="btn btn-success" onclick="addBalanceModal()">
+                        <i class="fas fa-money-bill-wave"></i> تعبئة رصيد
+                    </button>
+                    
+                    <button class="btn btn-warning" onclick="showReports()">
+                        <i class="fas fa-chart-pie"></i> عرض التقارير
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قسم الماسترز (مخفي أولاً) -->
+            <div id="mastersSection" class="content-section" style="display: none;">
+                <h2 style="color: var(--primary); margin-bottom: 20px;">
+                    <i class="fas fa-user-tie"></i> إدارة الماسترز
+                </h2>
+                
+                <button class="btn btn-primary" onclick="createMasterModal()" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i> إضافة ماستر جديد
+                </button>
+                
+                <div class="table-container">
+                    <table id="mastersTable">
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الرصيد</th>
+                                <th>اللاعبين</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mastersList">
+                            <!-- سيتم تعبئتها بالبيانات -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- قسم اللاعبين -->
+            <div id="playersSection" class="content-section" style="display: none;">
+                <h2 style="color: var(--primary); margin-bottom: 20px;">
+                    <i class="fas fa-users"></i> إدارة اللاعبين
+                </h2>
+                
+                <div class="table-container">
+                    <table id="playersTable">
+                        <thead>
+                            <tr>
+                                <th>اسم اللاعب</th>
+                                <th>الماستر</th>
+                                <th>الرصيد</th>
+                                <th>التقييم</th>
+                                <th>المباريات</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playersList">
+                            <!-- سيتم تعبئتها بالبيانات -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- قسم المالي -->
+            <div id="financeSection" class="content-section" style="display: none;">
+                <h2 style="color: var(--primary); margin-bottom: 20px;">
+                    <i class="fas fa-coins"></i> النظام المالي
+                </h2>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <i class="fas fa-wallet fa-2x"></i>
+                        <div class="stat-number" id="totalRevenue">0</div>
+                        <div>إجمالي الإيرادات</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-percentage fa-2x"></i>
+                        <div class="stat-number" id="totalCommission">0</div>
+                        <div>العمولة المجمعة</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-exchange-alt fa-2x"></i>
+                        <div class="stat-number" id="totalTransactions">0</div>
+                        <div>عدد المعاملات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة إنشاء ماستر -->
+    <div id="createMasterModal" class="form-modal">
+        <div class="form-content">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-user-plus"></i> إنشاء ماستر جديد
+            </h3>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">اسم المستخدم</label>
+                <input type="text" id="masterUsername" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="اسم الماستر">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">البريد الإلكتروني</label>
+                <input type="email" id="masterEmail" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="ماستر@شطرنج.com">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">الرصيد الأولي</label>
+                <input type="number" id="masterBalance" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" value="10000" min="0">
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn" onclick="closeMasterModal()" style="background: #eee;">إلغاء</button>
+                <button class="btn btn-primary" onclick="createMaster()">إنشاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة تعبئة الرصيد -->
+    <div id="addBalanceModal" class="form-modal">
+        <div class="form-content">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-money-bill-wave"></i> تعبئة رصيد للماستر
+            </h3>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">اختر الماستر</label>
+                <select id="selectMaster" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    <option value="">-- اختر ماستر --</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">المبلغ</label>
+                <input type="number" id="balanceAmount" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="أدخل المبلغ">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">سبب التعبئة</label>
+                <textarea id="balanceReason" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; height: 80px;" placeholder="سبب التعبئة..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn" onclick="closeBalanceModal()" style="background: #eee;">إلغاء</button>
+                <button class="btn btn-success" onclick="addBalance()">تعبئة</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    
+    <script>
+        // التحقق من تسجيل الدخول
+        firebaseAuth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                const isOwner = await checkOwnerAccess();
+                if (!isOwner) {
+                    alert('❌ ليس لديك صلاحيات مالك');
+                    window.location.href = 'login.html';
+                } else {
+                    // عرض بيانات المستخدم
+                    document.getElementById('ownerEmail').textContent = user.email;
+                    document.getElementById('ownerName').textContent = user.email.split('@')[0];
+                    
+                    // تحميل البيانات
+                    loadDashboardData();
+                }
+            }
+        });
+        
+        // تحميل بيانات لوحة التحكم
+        async function loadDashboardData() {
+            try {
+                // محاكاة البيانات (ستستبدل ببيانات Firebase الفعلية)
+                document.getElementById('totalMasters').textContent = '5';
+                document.getElementById('totalPlayers').textContent = '125';
+                document.getElementById('totalCoins').textContent = '500,000';
+                document.getElementById('totalGames').textContent = '850';
+                
+                // محاكاة بيانات الماسترز
+                const mastersData = [
+                    { username: 'أحمد', email: 'ahmed@chess.com', balance: 15000, players: 25, status: 'نشط' },
+                    { username: 'محمد', email: 'mohamed@chess.com', balance: 8000, players: 42, status: 'نشط' },
+                    { username: 'خالد', email: 'khaled@chess.com', balance: 12000, players: 18, status: 'نشط' }
+                ];
+                
+                const mastersList = document.getElementById('mastersList');
+                mastersList.innerHTML = '';
+                
+                mastersData.forEach(master => {
+                    const row = `
+                        <tr>
+                            <td>${master.username}</td>
+                            <td>${master.email}</td>
+                            <td>${master.balance.toLocaleString()}</td>
+                            <td>${master.players}</td>
+                            <td><span class="status-active">${master.status}</span></td>
+                            <td>
+                                <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editMaster('${master.email}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background: #f44336; color: white;" onclick="deleteMaster('${master.email}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    mastersList.innerHTML += row;
+                });
+                
+            } catch (error) {
+                console.error('خطأ في تحميل البيانات:', error);
+            }
+        }
+        
+        // تسجيل الخروج
+        async function logout() {
+            try {
+                await firebaseAuth.signOut();
+                window.location.href = 'login.html';
+            } catch (error) {
+                alert('خطأ في تسجيل الخروج: ' + error.message);
+            }
+        }
+        
+        // عرض الأقسام
+        function showSection(sectionId) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // إزالة النشط من جميع عناصر القائمة
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // إظهار القسم المطلوب
+            document.getElementById(sectionId + 'Section').style.display = 'block';
+            
+            // إضافة النشط للعنصر المحدد
+            event.target.classList.add('active');
+        }
+        
+        // نافذة إنشاء ماستر
+        function createMasterModal() {
+            document.getElementById('createMasterModal').style.display = 'flex';
+        }
+        
+        function closeMasterModal() {
+            document.getElementById('createMasterModal').style.display = 'none';
+            // تنظيف الحقول
+            document.getElementById('masterUsername').value = '';
+            document.getElementById('masterEmail').value = '';
+            document.getElementById('masterBalance').value = '10000';
+        }
+        
+        // إنشاء ماستر (محاكاة)
+        async function createMaster() {
+            const username = document.getElementById('masterUsername').value;
+            const email = document.getElementById('masterEmail').value;
+            const balance = document.getElementById('masterBalance').value;
+            
+            if (!username || !email || !balance) {
+                alert('❌ يرجى ملء جميع الحقول');
+                return;
+            }
+            
+            // هنا سيتم إضافة الكود للاتصال بـ Firebase
+            alert(`✅ تم إنشاء الماستر:\nالاسم: ${username}\nالبريد: ${email}\nالرصيد: ${balance}`);
+            
+            closeMasterModal();
+            loadDashboardData(); // إعادة تحميل البيانات
+        }
+        
+        // نافذة تعبئة الرصيد
+        function addBalanceModal() {
+            document.getElementById('addBalanceModal').style.display = 'flex';
+        }
+        
+        function closeBalanceModal() {
+            document.getElementById('addBalanceModal').style.display = 'none';
+        }
+        
+        // تعبئة الرصيد (محاكاة)
+        async function addBalance() {
+            const master = document.getElementById('selectMaster').value;
+            const amount = document.getElementById('balanceAmount').value;
+            const reason = document.getElementById('balanceReason').value;
+            
+            if (!master || !amount || !reason) {
+                alert('❌ يرجى ملء جميع الحقول');
+                return;
+            }
+            
+            alert(`✅ تم تعبئة رصيد ${amount} للماستر ${master}\nالسبب: ${reason}`);
+            
+            closeBalanceModal();
+        }
+        
+        // عرض التقارير
+        function showReports() {
+            alert('📊 تقارير النظام:\n\n• الماسترز: 5\n• اللاعبين: 125\n• العملات: 500,000\n• المباريات: 850\n• العمولة: 50,000');
+        }
+        
+        // تحميل البيانات عند فتح الصفحة
+        window.onload = loadDashboardData;
+        
+        // إغلاق النوافذ عند النقر خارجها
+        window.onclick = function(event) {
+            if (event.target.classList.contains('form-modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

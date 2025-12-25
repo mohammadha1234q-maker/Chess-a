@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول المالك - شطرنج عربي</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #4caf50;
+            --accent: #ff9800;
+            --danger: #f44336;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), #311b92);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, var(--primary), #283593);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: var(--danger);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background: #e8f5e9;
+            color: var(--secondary);
+            border: 1px solid #c8e6c9;
+        }
+        
+        .setup-section {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border-right: 5px solid var(--accent);
+        }
+        
+        .setup-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            margin-left: 8px;
+            font-size: 0.9rem;
+            line-height: 25px;
+        }
+    </style>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <div class="logo">👑</div>
+            <h1>دخول المالك</h1>
+            <p class="subtitle">التحكم الكامل في منصة الشطرنج</p>
+        </div>
+        
+        <div id="errorAlert" class="alert alert-error"></div>
+        <div id="successAlert" class="alert alert-success"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <input type="email" id="email" required placeholder="مالك@شطرنج.com" value="mohammad.asaad.h.123@gmail.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" id="password" required placeholder="أدخل كلمة المرور">
+            </div>
+            
+            <button type="submit" class="btn-login" id="loginBtn">
+                🔐 دخول إلى لوحة التحكم
+            </button>
+        </form>
+        
+        <div class="setup-section">
+            <h3 style="color: var(--primary); margin-bottom: 15px;">⚠️ للاختبار السريع</h3>
+            
+            <div class="setup-step">
+                <span class="step-number">1</span>
+                <strong>اختبار الاتصال:</strong>
+                <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+                    <button onclick="testConnection()" style="padding: 5px 10px; background: #4CAF50; color: white; border: none; border-radius: 5px;">
+                        اختبار Firebase
+                    </button>
+                </p>
+            </div>
+            
+            <div class="setup-step">
+                <span class="step-number">2</span>
+                <strong>إنشاء حساب:</strong>
+                <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+                    <button onclick="createAccount()" style="padding: 5px 10px; background: #2196F3; color: white; border: none; border-radius: 5px;">
+                        إنشاء حساب جديد
+                    </button>
+                </p>
+            </div>
+            
+            <div class="setup-step">
+                <span class="step-number">3</span>
+                <strong>تجاوز الدخول:</strong>
+                <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+                    <button onclick="skipToDashboard()" style="padding: 5px 10px; background: #FF9800; color: white; border: none; border-radius: 5px;">
+                        الانتقال مباشرة للوحة التحكم
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- لا نحتاج لملف firebase-config.js مؤقتاً -->
+    
+    <script>
+        // ⚡ إعدادات Firebase المباشرة - استخدم بياناتك هنا
+        const firebaseConfig = {
+            apiKey: "AIzaSyBYpY5BdXkFYhMQ-7vkrg9NyAgFj_TqHIw",
+            authDomain: "arabic-chess-496e2.firebaseapp.com",
+            projectId: "arabic-chess-496e2",
+            storageBucket: "arabic-chess-496e2.appspot.com",
+            messagingSenderId: "374598252166",
+            appId: "1:374598252166:web:2d9a60a6cdf1cd42fe6800"
+        };
+        
+        // تهيئة Firebase
+        let app, auth, db;
+        
+        function initializeFirebase() {
+            try {
+                if (!firebase.apps.length) {
+                    app = firebase.initializeApp(firebaseConfig);
+                } else {
+                    app = firebase.app();
+                }
+                
+                auth = firebase.auth();
+                db = firebase.firestore();
+                
+                console.log("✅ Firebase initialized");
+                return true;
+            } catch (error) {
+                console.error("❌ Firebase init error:", error);
+                return false;
+            }
+        }
+        
+        // دالة تسجيل الدخول المباشرة
+        async function directLogin(email, password) {
+            console.log("🚀 محاولة الدخول...");
+            
+            if (!auth) {
+                if (!initializeFirebase()) {
+                    return { success: false, message: "فشل تهيئة Firebase" };
+                }
+            }
+            
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                console.log("✅ تم الدخول:", user.email);
+                
+                // التحقق من وجود المستخدم في Firestore
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists) {
+                    // إنشاء سجل جديد
+                    await db.collection('users').doc(user.uid).set({
+                        email: email,
+                        role: 'مالك',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastLogin: new Date().toISOString()
+                    });
+                    console.log("✅ تم إنشاء سجل جديد في Firestore");
+                }
+                
+                return { 
+                    success: true, 
+                    user: user,
+                    message: "تم الدخول بنجاح" 
+                };
+                
+            } catch (error) {
+                console.error("❌ خطأ في الدخول:", error);
+                
+                let errorMessage = "حدث خطأ غير متوقع";
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = "المستخدم غير موجود";
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = "كلمة المرور خاطئة";
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = "البريد الإلكتروني غير صالح";
+                }
+                
+                return { success: false, message: errorMessage, error: error };
+            }
+        }
+        
+        // دالة إنشاء حساب جديد
+        async function createOwnerAccount(email, password) {
+            if (!auth) initializeFirebase();
+            
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // إضافة إلى Firestore
+                await db.collection('users').doc(user.uid).set({
+                    email: email,
+                    role: 'مالك',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    permissions: ['all']
+                });
+                
+                return { success: true, user: user };
+                
+            } catch (error) {
+                return { success: false, message: error.message };
+            }
+        }
+        
+        // ====== معالجة النموذج ======
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            
+            if (!email || !password) {
+                alert("⚠️ يرجى إدخال البريد وكلمة المرور");
+                return;
+            }
+            
+            // تغيير حالة الزر
+            loginBtn.innerHTML = '⏳ جاري الدخول...';
+            loginBtn.disabled = true;
+            errorAlert.style.display = 'none';
+            
+            const result = await directLogin(email, password);
+            
+            if (result.success) {
+                successAlert.innerHTML = `✅ ${result.message}<br>جاري التوجيه...`;
+                successAlert.style.display = 'block';
+                
+                // الانتظار ثم التوجيه
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+                
+            } else {
+                errorAlert.innerHTML = `❌ ${result.message}`;
+                errorAlert.style.display = 'block';
+                loginBtn.innerHTML = '🔐 دخول إلى لوحة التحكم';
+                loginBtn.disabled = false;
+                
+                // إذا كان المستخدم غير موجود، عرض خيار إنشاء حساب
+                if (result.error && result.error.code === 'auth/user-not-found') {
+                    setTimeout(() => {
+                        const shouldCreate = confirm(`المستخدم ${email} غير موجود.\nهل تريد إنشاء حساب جديد؟`);
+                        if (shouldCreate) {
+                            createAccount();
+                        }
+                    }, 500);
+                }
+            }
+        });
+        
+        // ====== وظائف المساعدة ======
+        async function testConnection() {
+            if (initializeFirebase()) {
+                alert("✅ Firebase يعمل بشكل صحيح!\n\nيمكنك الآن محاولة الدخول.");
+            } else {
+                alert("❌ مشكلة في Firebase. تأكد من اتصال الإنترنت.");
+            }
+        }
+        
+        async function createAccount() {
+            const email = document.getElementById('email').value || "mohammad.asaad.h.123@gmail.com";
+            const password = prompt(`أدخل كلمة مرور للحساب ${email}:`, "Test123!");
+            
+            if (!password) return;
+            
+            const result = await createOwnerAccount(email, password);
+            
+            if (result.success) {
+                alert(`✅ تم إنشاء حساب المالك بنجاح!\n\nالبريد: ${email}\n\nيمكنك الدخول الآن.`);
+                // محاولة الدخول تلقائياً
+                document.getElementById('password').value = password;
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            } else {
+                alert(`❌ فشل إنشاء الحساب: ${result.message}`);
+            }
+        }
+        
+        function skipToDashboard() {
+            if (confirm("⚠️ هذا للاختبار فقط!\n\nهل تريد الانتقال مباشرة إلى لوحة التحكم دون تسجيل دخول؟")) {
+                window.location.href = 'dashboard.html';
+            }
+        }
+        
+        // ====== التهيئة التلقائية ======
+        window.onload = function() {
+            console.log("📱 صفحة الدخول جاهزة");
+            
+            // تهيئة Firebase تلقائياً
+            initializeFirebase();
+            
+            // تعبئة البريد تلقائياً
+            document.getElementById('email').value = "mohammad.asaad.h.123@gmail.com";
+            
+            // التركيز على حقل كلمة المرور
+            setTimeout(() => {
+                document.getElementById('password').focus();
+            }, 500);
+            
+            // التحقق من تسجيل الدخول السابق
+            if (auth) {
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        console.log("👤 يوجد مستخدم مسجل مسبقاً:", user.email);
+                        const autoRedirect = confirm(`مرحباً بعودتك ${user.email}!\nهل تريد الذهاب إلى لوحة التحكم؟`);
+                        if (autoRedirect) {
+                            window.location.href = 'dashboard.html';
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

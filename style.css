@@ -1,0 +1,17 @@
+/* ملف التصميم الرئيسي */
+:root {
+    --primary-blue: #1a237e;
+    --secondary-green: #4caf50;
+    --accent-orange: #ff9800;
+    --dark-bg: #121212;
+    --light-bg: #f5f5f5;
+}
+
+/* أنماط أساسية */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* ستضيف المزيد لاحقاً */

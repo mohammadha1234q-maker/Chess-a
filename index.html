@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شطرنج عربي - البدء مع Koder</title>
+    <style>
+        /* أنماط مخصصة لـ Koder */
+        :root {
+            --primary: #1a237e;
+            --secondary: #4caf50;
+            --accent: #ff9800;
+            --dark: #121212;
+            --light: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), #311b92);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .koder-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .koder-status {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-right: 3px solid;
+        }
+        
+        .status-1 { border-color: #4caf50; }
+        .status-2 { border-color: #2196F3; }
+        .status-3 { border-color: #FF9800; }
+        
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        
+        .success { background: #4caf50; }
+        .warning { background: #FF9800; }
+        .info { background: #2196F3; }
+        
+        .koder-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .koder-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .koder-btn:active {
+            transform: scale(0.96);
+        }
+        
+        .btn-1 { background: linear-gradient(45deg, #2196F3, #0D47A1); }
+        .btn-2 { background: linear-gradient(45deg, #4CAF50, #2E7D32); }
+        .btn-3 { background: linear-gradient(45deg, #FF9800, #E65100); }
+        .btn-4 { background: linear-gradient(45deg, #9C27B0, #4A148C); }
+        
+        .koder-tips {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 5px solid var(--accent);
+        }
+        
+        .tip {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        
+        .tip-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            direction: ltr;
+            overflow-x: auto;
+        }
+        
+        @media (max-width: 500px) {
+            .koder-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .koder-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="koder-container">
+        <div class="header">
+            <div class="logo">♔ ♚</div>
+            <h1>شطرنج عربي</h1>
+            <p class="subtitle">🚀 مطابقة تلقائية - نظام هرمي - رهانات</p>
+        </div>
+        
+        <div class="koder-status">
+            <h3 style="text-align: center; margin-bottom: 15px;">📊 حالة المشروع</h3>
+            
+            <div class="status-item status-1">
+                <div style="display: flex; align-items: center;">
+                    <div class="status-icon success">✓</div>
+                    <span>بيئة التطوير</span>
+                </div>
+                <span class="success">Koder ✓</span>
+            </div>
+            
+            <div class="status-item status-2">
+                <div style="display: flex; align-items: center;">
+                    <div class="status-icon info">2</div>
+                    <span>الملفات الأساسية</span>
+                </div>
+                <span class="info">جاري الإعداد</span>
+            </div>
+            
+            <div class="status-item status-3">
+                <div style="display: flex; align-items: center;">
+                    <div class="status-icon warning">3</div>
+                    <span>قاعدة البيانات</span>
+                </div>
+                <span class="warning">Firebase</span>
+            </div>
+        </div>
+        
+        <div class="koder-buttons">
+            <button class="koder-btn btn-1" onclick="createFiles()">
+                <span>📁</span> إنشاء الملفات
+            </button>
+            
+            <button class="koder-btn btn-2" onclick="previewSite()">
+                <span>👁️</span> معاينة الموقع
+            </button>
+            
+            <button class="koder-btn btn-3" onclick="setupFirebase()">
+                <span>🔥</span> إعداد Firebase
+            </button>
+            
+            <button class="koder-btn btn-4" onclick="nextStep()">
+                <span>⚙️</span> الخطوة التالية
+            </button>
+        </div>
+        
+        <div class="koder-tips">
+            <h4>💡 نصائح لـ Koder</h4>
+            
+            <div class="tip">
+                <div class="tip-icon">1</div>
+                <span>استخدم زر + لإنشاء ملفات جديدة</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-icon">2</div>
+                <span>اضغط مطولاً على ملف لحذفه أو إعادة تسميته</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-icon">3</div>
+                <span>اسحب لليسار لعرض خيارات الملف</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-icon">4</div>
+                <span>اضغط على رمز 🌐 لفتح المعاينة</span>
+            </div>
+        </div>
+        
+        <div class="code-block">
+            // كود بداية سريع:<br>
+            &lt;script&gt;<br>
+            &nbsp;&nbsp;console.log("شطرنج عربي مع Koder");<br>
+            &nbsp;&nbsp;function startProject() {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;alert("🚀 المشروع جاهز!");<br>
+            &nbsp;&nbsp;}<br>
+            &lt;/script&gt;
+        </div>
+    </div>
+    
+    <script>
+        // دالة لإنشاء الملفات الأساسية
+        function createFiles() {
+            const filesStructure = `
+الملفات المطلوبة:
+1. index.html ✓ (هذه الصفحة)
+2. style.css (التصميمات)
+3. app.js (البرمجة)
+4. firebase-config.js (قاعدة البيانات)
+
+المجلدات:
+- admin/ (لوحة المالك)
+- master/ (لوحة الماستر) 
+- player/ (لوحة اللاعب)
+            `;
+            
+            alert("📂 هيكل الملفات:\n\n" + filesStructure + 
+                  "\n\n✅ استخدم زر + في Koder لإنشاء هذه الملفات");
+            
+            // تحديث الحالة
+            document.querySelectorAll('.status-item')[1].innerHTML = `
+                <div style="display: flex; align-items: center;">
+                    <div class="status-icon success">✓</div>
+                    <span>الملفات الأساسية</span>
+                </div>
+                <span class="success">جاهزة ✓</span>
+            `;
+        }
+        
+        // دالة للمعاينة
+        function previewSite() {
+            // في Koder، يمكن فتح المعاينة من زر Preview
+            alert("👁️ في Koder:\n" +
+                  "1. اضغط على زر Preview (🌐)\n" +
+                  "2. اختر Open in Safari\n" +
+                  "3. سترى الموقع يعمل!");
+        }
+        
+        // دالة لإعداد Firebase
+        function setupFirebase() {
+            const steps = `
+🔥 خطوات إعداد Firebase:
+
+1. افتح: console.firebase.google.com
+2. سجل الدخول بحساب Google
+3. اضغط على "إنشاء مشروع"
+4. اسم المشروع: arabic-chess
+5. تعطيل Google Analytics (اختياري)
+6. موقع الخادم: europe-west1
+7. انتظر حتى يكتمل الإنشاء
+
+بعد الإنشاء:
+1. اختر "Web" (رمز </>)
+2. سجل اسم التطبيق: arabic-chess-web
+3. اضغط على "Register app"
+4. انسخ كود التهيئة
+            `;
+            
+            if (confirm(steps + "\n\nهل تريد فتح موقع Firebase؟")) {
+                // فتح موقع Firebase
+                window.open('https://console.firebase.google.com', '_blank');
+            }
+            
+            // تحديث الحالة
+            document.querySelectorAll('.status-item')[2].innerHTML = `
+                <div style="display: flex; align-items: center;">
+                    <div class="status-icon info">✓</div>
+                    <span>قاعدة البيانات</span>
+                </div>
+                <span class="info">جاهزة للإعداد</span>
+            `;
+        }
+        
+        // دالة للخطوة التالية
+        function nextStep() {
+            const nextOptions = `
+الخطوة التالية، اختر واحدة:
+
+1. 📝 إنشاء ملفات التصميم (style.css)
+2. 🔧 إنشاء كود Firebase (firebase-config.js)  
+3. 👑 بناء لوحة تحكم المالك
+4. 🎨 إضافة تصميم لوحة الشطرنج
+            `;
+            
+            const choice = prompt(nextOptions + "\n\nأدخل رقم الخيار:");
+            
+            switch(choice) {
+                case '1':
+                    alert("📝 سنبدأ بإنشاء ملف style.css");
+                    // هنا يمكن توجيهه لإنشاء ملف CSS
+                    break;
+                case '2':
+                    alert("🔧 سنبدأ بإنشاء ملف firebase-config.js");
+                    // هنا يمكن توجيهه لإنشاء ملف Firebase
+                    break;
+                case '3':
+                    alert("👑 سنبدأ ببناء لوحة تحكم المالك");
+                    // هنا يمكن توجيهه لإنشاء لوحة المالك
+                    break;
+                case '4':
+                    alert("🎨 سنبدأ بتصميم لوحة الشطرنج");
+                    // هنا يمكن توجيهه لتصميم لوحة الشطرنج
+                    break;
+                default:
+                    alert("⚡ لنبدأ بالخطوة الأهم: إعداد Firebase أولاً");
+                    setupFirebase();
+            }
+        }
+        
+        // تحميل أولي
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 مشروع شطرنج عربي محمل في Koder");
+        });
+    </script>
+</body>
+</html>
